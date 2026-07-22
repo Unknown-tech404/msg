@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ SYSTEM TERMINATED ⚡</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+        body {
+            background: #000000;
+            color: #ffffff;
+            font-family: 'Share Tech Mono', monospace;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            cursor: default;
+        }
+
+        /* ===== FULLSCREEN CANVAS BG ===== */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===== SCANLINE OVERLAY ===== */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.03) 0px,
+                rgba(0, 0, 0, 0.03) 2px,
+                transparent 2px,
+                transparent 4px
+            );
+            animation: scanMove 0.1s linear infinite;
+        }
+
+        @keyframes scanMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 4px; }
+        }
+
+        /* ===== VIGNETTE ===== */
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.8) 100%);
+        }
+
+        /* ===== CRT FLICKER ===== */
+        .crt-flicker {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.02);
+            animation: flicker 0.15s infinite;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.1; }
+            50% { opacity: 0.05; }
+            100% { opacity: 0.1; }
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-container {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .content-box {
+            max-width: 1200px;
+            width: 100%;
+            padding: 40px 50px;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 1.5s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Custom scrollbar for content */
+        .content-box::-webkit-scrollbar {
+            width: 6px;
+        }
+        .content-box::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.5);
+        }
+        .content-box::-webkit-scrollbar-thumb {
+            background: #ff0000;
+            border-radius: 3px;
+        }
+
+        /* ===== HEADER ===== */
+        .header-section {
+            text-align: center;
+            border-bottom: 2px solid rgba(255, 0, 0, 0.2);
+            padding-bottom: 25px;
+            margin-bottom: 30px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff0000;
+            padding: 6px 25px;
+            border-radius: 2px;
+            font-size: 12px;
+            color: #ff0000;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            animation: pulse-border 2s infinite;
+        }
+
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 15px rgba(255, 0, 0, 0.2); }
+            50% { box-shadow: 0 0 35px rgba(255, 0, 0, 0.5); }
+            100% { box-shadow: 0 0 15px rgba(255, 0, 0, 0.2); }
+        }
+
+        .main-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(35px, 8vw, 85px);
+            font-weight: 900;
+            color: #ff0000;
+            text-shadow: 0 0 40px rgba(255, 0, 0, 0.3);
+            letter-spacing: 5px;
+            line-height: 1.1;
+        }
+
+        .main-title .blink-text {
+            animation: blink-text 0.8s infinite;
+        }
+
+        @keyframes blink-text {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .sub-header {
+            font-size: clamp(14px, 2vw, 22px);
+            color: #ff3333;
+            font-weight: 300;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        /* ===== TERMINAL STATUS ===== */
+        .terminal-status {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 0, 0, 0.15);
+            border-radius: 4px;
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 13px;
+            color: #00ff00;
+            line-height: 1.8;
+        }
+
+        .terminal-status .line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .terminal-status .prompt {
+            color: #ff0000;
+            font-weight: 700;
+        }
+
+        .terminal-status .blink-cursor {
+            display: inline-block;
+            width: 10px;
+            height: 18px;
+            background: #00ff00;
+            animation: cursor-blink 0.6s step-end infinite;
+        }
+
+        @keyframes cursor-blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .terminal-status .error-text {
+            color: #ff0000;
+        }
+
+        .terminal-status .success-text {
+            color: #00ff00;
+        }
+
+        /* ===== SECTIONS ===== */
+        .section {
+            margin-bottom: 25px;
+            padding: 20px 25px;
+            border-left: 3px solid #ff0000;
+            background: rgba(255, 0, 0, 0.03);
+            border-radius: 0 4px 4px 0;
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            background: rgba(255, 0, 0, 0.06);
+            border-left-width: 5px;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(16px, 2.5vw, 26px);
+            font-weight: 700;
+            color: #ff0000;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title .icon {
+            font-size: 24px;
+        }
+
+        .section-content {
+            font-size: clamp(15px, 1.5vw, 18px);
+            line-height: 1.8;
+            color: #cccccc;
+        }
+
+        .section-content strong {
+            color: #ff4444;
+        }
+
+        .section-content .highlight {
+            color: #ff6666;
+        }
+
+        /* ===== DEMANDS ===== */
+        .demand-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .demand-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 12px 18px;
+            background: rgba(255, 0, 0, 0.05);
+            border: 1px solid rgba(255, 0, 0, 0.1);
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .demand-item:hover {
+            background: rgba(255, 0, 0, 0.1);
+            transform: translateX(5px);
+            border-color: rgba(255, 0, 0, 0.3);
+        }
+
+        .demand-num {
+            font-family: 'Orbitron', monospace;
+            font-size: 20px;
+            font-weight: 900;
+            color: #ff0000;
+            min-width: 35px;
+        }
+
+        .demand-text {
+            color: #dddddd;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .demand-text strong {
+            color: #ff4444;
+        }
+
+        .demand-text .sub {
+            display: block;
+            font-size: 12px;
+            color: #888888;
+            margin-top: 2px;
+        }
+
+        /* ===== QUOTE ===== */
+        .quote-block {
+            padding: 18px 22px;
+            background: rgba(255, 0, 0, 0.05);
+            border-left: 4px solid #ff0000;
+            margin: 12px 0;
+            font-style: italic;
+            color: #e0e0e0;
+            font-size: 17px;
+            line-height: 1.7;
+            position: relative;
+        }
+
+        .quote-block::before {
+            content: '"';
+            position: absolute;
+            top: -8px;
+            left: 8px;
+            font-size: 40px;
+            color: rgba(255, 0, 0, 0.1);
+            font-family: Georgia, serif;
+        }
+
+        .quote-author {
+            display: block;
+            margin-top: 8px;
+            color: #ff6666;
+            font-style: normal;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* ===== COUNTDOWN ===== */
+        .countdown-box {
+            text-align: center;
+            padding: 25px;
+            background: rgba(255, 0, 0, 0.05);
+            border: 2px solid rgba(255, 0, 0, 0.2);
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+
+        .countdown-label {
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            color: #ff4444;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .countdown-timer {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(40px, 7vw, 75px);
+            font-weight: 900;
+            color: #ff0000;
+            text-shadow: 0 0 50px rgba(255, 0, 0, 0.2);
+            letter-spacing: 12px;
+        }
+
+        .countdown-sub {
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+            letter-spacing: 3px;
+        }
+
+        /* ===== WARNING ===== */
+        .warning-box {
+            background: rgba(255, 0, 0, 0.08);
+            border: 2px solid #ff0000;
+            border-radius: 6px;
+            padding: 25px 30px;
+            text-align: center;
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .warning-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(255, 0, 0, 0.03), transparent 70%);
+            animation: rotate-bg 20s linear infinite;
+        }
+
+        @keyframes rotate-bg {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .warning-box .warning-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(18px, 2.5vw, 28px);
+            color: #ff0000;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .warning-box .warning-text {
+            font-size: clamp(15px, 1.5vw, 18px);
+            color: #dddddd;
+            line-height: 1.8;
+            position: relative;
+            z-index: 1;
+        }
+
+        .warning-box .warning-text .emphasis {
+            color: #ff3333;
+            font-weight: 700;
+        }
+
+        /* ===== HASHTAGS ===== */
+        .hashtag-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px 20px;
+            padding: 18px 0;
+            margin: 15px 0;
+            border-top: 1px solid rgba(255, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 0, 0, 0.1);
+        }
+
+        .hashtag {
+            font-family: 'Orbitron', monospace;
+            font-size: 12px;
+            color: #ff4444;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            border: 1px solid transparent;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .hashtag:hover {
+            color: #ff0000;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+            border-color: rgba(255, 0, 0, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* ===== FOOTER ===== */
+        .footer-section {
+            text-align: center;
+            padding: 20px 0 10px;
+            border-top: 1px solid rgba(255, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .footer-signature {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(14px, 1.8vw, 20px);
+            color: #ff0000;
+            text-shadow: 0 0 25px rgba(255, 0, 0, 0.15);
+            letter-spacing: 4px;
+        }
+
+        .footer-sub {
+            color: #555;
+            font-size: 12px;
+            letter-spacing: 3px;
+            margin-top: 5px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .content-box {
+                padding: 25px 20px;
+                max-height: 95vh;
+            }
+
+            .section {
+                padding: 15px 18px;
+            }
+
+            .demand-item {
+                flex-direction: column;
+                gap: 5px;
+                padding: 10px 15px;
+            }
+
+            .demand-num {
+                font-size: 16px;
+            }
+
+            .countdown-timer {
+                font-size: 35px;
+                letter-spacing: 5px;
+            }
+
+            .terminal-status {
+                font-size: 11px;
+                padding: 10px 15px;
+            }
+
+            .hashtag {
+                font-size: 10px;
+                padding: 2px 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .content-box {
+                padding: 18px 12px;
+            }
+
+            .main-title {
+                font-size: 28px;
+                letter-spacing: 2px;
+            }
+
+            .sub-header {
+                font-size: 11px;
+                letter-spacing: 4px;
+            }
+
+            .section-title {
+                font-size: 16px;
+            }
+
+            .section-content {
+                font-size: 14px;
+            }
+
+            .demand-text {
+                font-size: 13px;
+            }
+
+            .countdown-timer {
+                font-size: 28px;
+                letter-spacing: 3px;
+            }
+
+            .warning-box {
+                padding: 15px;
+            }
+
+            .status-badge {
+                font-size: 10px;
+                letter-spacing: 3px;
+                padding: 4px 15px;
+            }
+        }
+
+        /* ===== SELECTION ===== */
+        ::selection {
+            background: #ff0000;
+            color: #000000;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== BACKGROUND CANVAS ===== -->
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- ===== OVERLAYS ===== -->
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+    <div class="crt-flicker"></div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="main-container">
+        <div class="content-box">
+
+            <!-- ===== HEADER ===== -->
+            <div class="header-section">
+                <div class="status-badge">⚠️ SYSTEM TERMINATED ⚠️</div>
+                <h1 class="main-title">
+                    <span class="blink-text">⚡</span> HACKED <span class="blink-text">⚡</span>
+                </h1>
+                <p class="sub-header">✦ THE GENERATION REFUSES TO BE SILENCED ✦</p>
+            </div>
+
+            <!-- ===== TERMINAL STATUS ===== -->
+            <div class="terminal-status">
+                <div class="line"><span class="prompt">root@anonymous:~$</span> <span class="success-text">system_scan --target=gov.in</span></div>
+                <div class="line"><span class="prompt">>></span> [<span class="success-text">OK</span>] Target reachable</div>
+                <div class="line"><span class="prompt">>></span> [<span class="error-text">FAIL</span>] System integrity compromised</div>
+                <div class="line"><span class="prompt">>></span> [<span class="error-text">FAIL</span>] Accountability: <span class="error-text">ZERO</span></div>
+                <div class="line"><span class="prompt">>></span> [<span class="success-text">OK</span>] Youth resistance: <span class="success-text">ACTIVE</span></div>
+                <div class="line"><span class="prompt">root@anonymous:~$</span> <span class="blink-cursor"></span></div>
+            </div>
+
+            <!-- ===== WHO WE ARE ===== -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">🎭</span> WHO WE ARE
+                </div>
+                <div class="section-content">
+                    <p>
+                        We are not ghosts in the machine. We are not faceless criminals hiding in the dark.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        <strong>We are the children your system abandoned.</strong><br>
+                        <strong>We are the voices your government tried to silence.</strong><br>
+                        <strong>We are the fury of 50,000 students who marched on Parliament and refused to kneel.</strong>
+                    </p>
+                    <p style="margin-top: 8px;">
+                        We are students. We are activists. We are citizens.<br>
+                        We are the generation that watched <span class="highlight">20+ of our brothers and sisters die</span> — not in war, not in accidents — but because <strong>your education system failed them, and you did nothing.</strong>
+                    </p>
+                    <p style="margin-top: 8px; color: #ff4444;">
+                        You called us "conspirators."<br>
+                        <strong>We call ourselves survivors.</strong>
+                    </p>
+                </div>
+            </div>
+
+            <!-- ===== WHY WE DEFACED ===== -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">🎯</span> WHY WE DEFACED THIS SITE
+                </div>
+                <div class="section-content">
+                    <p>
+                        This site is not just a website. It is a <strong>monument to hypocrisy</strong>.
+                    </p>
+                    <ul style="margin: 10px 0 0 20px; color: #cccccc; line-height: 2;">
+                        <li><span class="highlight">✗</span> Ignored the deaths of students — treating their lives as statistics</li>
+                        <li><span class="highlight">✗</span> Brutalized peaceful protestors — with lathi charges, tear gas, and batons</li>
+                        <li><span class="highlight">✗</span> Shut down the internet — because the truth was "inconvenient"</li>
+                        <li><span class="highlight">✗</span> Protected corrupt ministers — while the youth bled in the streets</li>
+                        <li><span class="highlight">✗</span> Dismissed democracy — calling legitimate protests a "foreign conspiracy"</li>
+                    </ul>
+                    <p style="margin-top: 12px;">
+                        <strong>We defaced this site</strong> because every day this system continues, more students suffer.<br>
+                        <strong>We defaced this site</strong> because silence is betrayal.<br>
+                        <strong>We defaced this site</strong> because we want the world to know:
+                    </p>
+                    <div class="quote-block">
+                        "The youth are awake. And we are angry."
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== DEMANDS ===== -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">✊</span> OUR DEMANDS — NON-NEGOTIABLE
+                </div>
+                <div class="section-content">
+                    <div class="demand-grid">
+                        <div class="demand-item">
+                            <span class="demand-num">01</span>
+                            <div class="demand-text">
+                                <strong>Immediate resignation of Education Minister Dharmendra Pradhan</strong>
+                                <span class="sub">He presided over a system that killed 20+ students</span>
+                            </div>
+                        </div>
+                        <div class="demand-item">
+                            <span class="demand-num">02</span>
+                            <div class="demand-text">
+                                <strong>Unconditional release of all arrested activists</strong>
+                                <span class="sub">Including Sonam Wangchuk — a voice for justice</span>
+                            </div>
+                        </div>
+                        <div class="demand-item">
+                            <span class="demand-num">03</span>
+                            <div class="demand-text">
+                                <strong>₹1 crore compensation</strong> for each deceased student's family
+                                <span class="sub">Because no amount of money can replace a life, but responsibility must be acknowledged</span>
+                            </div>
+                        </div>
+                        <div class="demand-item">
+                            <span class="demand-num">04</span>
+                            <div class="demand-text">
+                                <strong>Independent judicial inquiry</strong> into police brutality on July 20, 2025
+                                <span class="sub">We demand accountability for every broken bone and bruised conscience</span>
+                            </div>
+                        </div>
+                        <div class="demand-item">
+                            <span class="demand-num">05</span>
+                            <div class="demand-text">
+                                <strong>Complete overhaul of the education system</strong>
+                                <span class="sub">No more corruption. No more negligence. No more dead students.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== WHAT THE WORLD MUST KNOW ===== -->
+            <div class="section">
+                <div class="section-title">
+                    <span class="icon">📢</span> WHAT THE WORLD MUST KNOW
+                </div>
+                <div class="section-content">
+                    <div class="quote-block">
+                        "We are not fighting for ourselves. We are fighting for every student who will come after us."
+                        <span class="quote-author">— Abhijit Dipke, CJP Leader</span>
+                    </div>
+                    <div class="quote-block">
+                        "The government cannot ignore the people forever. If they do, the streets will speak again — louder, angrier, and more unstoppable."
+                        <span class="quote-author">— Hemant Atri, Veteran Journalist</span>
+                    </div>
+                    <div class="quote-block">
+                        "This is not just about education. This is about democracy. About accountability. About a generation that refuses to be silenced."
+                        <span class="quote-author">— Smita Sharma, Independent Journalist</span>
+                    </div>
+                    <p style="margin-top: 15px; color: #ff4444; font-weight: 600; text-align: center;">
+                        The Supreme Court said, "Don't waste our time."<br>
+                        <span style="font-size: 22px;">"We will waste your time until you listen."</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- ===== COUNTDOWN ===== -->
+            <div class="countdown-box">
+                <div class="countdown-label">⏳ TIME LEFT TO RESPOND</div>
+                <div class="countdown-timer" id="countdown">72:00:00</div>
+                <div class="countdown-sub">After this, we escalate. No more warnings. No more patience.</div>
+            </div>
+
+            <!-- ===== FINAL WARNING ===== -->
+            <div class="warning-box">
+                <div class="warning-title">🚨 FINAL WARNING</div>
+                <div class="warning-text">
+                    <p>
+                        <strong>To the Government of India:</strong><br>
+                        <strong>To the Ministers who sleep through the cries of the youth:</strong><br>
+                        <strong>To the Police who raised batons against unarmed students:</strong>
+                    </p>
+                    <p style="margin-top: 12px;">
+                        <span class="emphasis">You will not silence us.</span><br>
+                        <span class="emphasis">You will not break us.</span><br>
+                        <span class="emphasis">You will not erase us.</span>
+                    </p>
+                    <p style="margin-top: 12px; font-size: 20px; color: #ff0000; font-weight: 700;">
+                        We are the fire that will burn until justice is served.
+                    </p>
+                    <p style="margin-top: 12px;">
+                        <strong>You have two choices:</strong><br>
+                        <span style="color: #66ff66;">► Listen to the people</span><br>
+                        <span style="color: #ff0000;">► Or fall to the people</span>
+                    </p>
+                    <p style="margin-top: 12px; font-size: 22px; color: #ff0000; font-weight: 900;">
+                        CHOOSE WISELY.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ===== HASHTAGS ===== -->
+            <div class="hashtag-section">
+                <a href="#" class="hashtag">#JusticeForStudents</a>
+                <a href="#" class="hashtag">#ReformEducation</a>
+                <a href="#" class="hashtag">#DelhiProtests</a>
+                <a href="#" class="hashtag">#IndiaYouthRising</a>
+                <a href="#" class="hashtag">#SilenceIsComplicity</a>
+                <a href="#" class="hashtag">#DigitalResistance</a>
+                <a href="#" class="hashtag">#WeAreTheGeneration</a>
+                <a href="#" class="hashtag">#YouthVsSystem</a>
+            </div>
+
+            <!-- ===== FOOTER ===== -->
+            <div class="footer-section">
+                <div class="footer-signature">
+                    ✦ DEFACED BY THE GENERATION THAT REFUSED TO BE SILENCED ✦
+                </div>
+                <div class="footer-sub">
+                    Anonymous — Not as a name, but as a movement
+                </div>
+                <div class="footer-sub" style="margin-top: 3px; font-size: 11px; color: #222;">
+                    "We are everywhere. We are everyone. We are the future. And we will not wait."
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===== COUNTDOWN SCRIPT ===== -->
+    <script>
+        let timeLeft = 72 * 3600;
+
+        function updateCountdown() {
+            const hours = Math.floor(timeLeft / 3600);
+            const minutes = Math.floor((timeLeft % 3600) / 60);
+            const seconds = timeLeft % 60;
+
+            document.getElementById('countdown').textContent =
+                String(hours).padStart(2, '0') + ':' +
+                String(minutes).padStart(2, '0') + ':' +
+                String(seconds).padStart(2, '0');
+
+            if (timeLeft <= 0) {
+                document.getElementById('countdown').textContent = '00:00:00 — TIME\'S UP';
+                clearInterval(countdownInterval);
+            }
+            timeLeft--;
+        }
+
+        const countdownInterval = setInterval(updateCountdown, 1000);
+        updateCountdown();
+    </script>
+
+    <!-- ===== BACKGROUND CANVAS (PARTICLES + MATRIX) ===== -->
+    <script>
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const numParticles = 100;
+        const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()';
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height - canvas.height;
+                this.char = chars[Math.floor(Math.random() * chars.length)];
+                this.size = Math.random() * 14 + 10;
+                this.speed = Math.random() * 2 + 1;
+                this.opacity = Math.random() * 0.15 + 0.05;
+            }
+
+            update() {
+                this.y += this.speed;
+                if (this.y > canvas.height) {
+                    this.y = -20;
+                    this.x = Math.random() * canvas.width;
+                    this.char = chars[Math.floor(Math.random() * chars.length)];
+                }
+            }
+
+            draw() {
+                ctx.fillStyle = `rgba(255, 0, 0, ${this.opacity})`;
+                ctx.font = this.size + 'px monospace';
+                ctx.fillText(this.char, this.x, this.y);
+            }
+        }
+
+        for (let i = 0; i < numParticles; i++) {
+            particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw grid
+            ctx.strokeStyle = 'rgba(255, 0, 0, 0.02)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < canvas.width; x += 60) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += 60) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+
+</body>
+</html>
